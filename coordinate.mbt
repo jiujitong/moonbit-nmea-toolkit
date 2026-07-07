@@ -40,6 +40,28 @@ pub fn Coordinate::hemisphere(self : Coordinate) -> UInt16 {
 }
 
 ///|
+/// Renders the axis-specific degree width used by NMEA degree-minute fields.
+pub fn coordinate_wire_text(value : Coordinate) -> String {
+  let text = value.wire_value.to_string()
+  let required_whole_digits = match value.axis_value {
+    Latitude => 4
+    Longitude => 5
+  }
+  let mut dot = text.length()
+  for index = 0; index < text.length(); index = index + 1 {
+    if text[index].to_int() == 46 {
+      dot = index
+      break
+    }
+  }
+  if dot >= required_whole_digits {
+    text
+  } else {
+    String::repeat("0", required_whole_digits - dot) + text
+  }
+}
+
+///|
 fn parse_coordinate(
   value : String,
   hemisphere : String,

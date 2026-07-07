@@ -6,7 +6,11 @@ import {
 }
 
 // Values
+pub fn coordinate_wire_text(Coordinate) -> String
+
 pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaFrame, NmeaError]
+
+pub fn parse_gga(NmeaFrame) -> Result[GgaRecord, NmeaError]
 
 pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
 
@@ -88,6 +92,42 @@ pub(all) struct FrameLimits {
   max_field_bytes : Int
 } derive(Eq, @debug.Debug)
 pub fn FrameLimits::standard() -> Self
+
+pub(all) enum GgaFixQuality {
+  InvalidFix
+  GpsFix
+  DgpsFix
+  PpsFix
+  RtkFixed
+  RtkFloat
+  EstimatedFix
+  ManualFix
+  SimulationFix
+  UnknownFix(Int)
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GgaRecord {
+  talker_value : String
+  time_value : UtcTime
+  latitude_value : Coordinate?
+  longitude_value : Coordinate?
+  quality_value : GgaFixQuality
+  satellites_value : Int
+  hdop_value : ExactDecimal?
+  altitude_value : ExactDecimal?
+  geoid_separation_value : ExactDecimal?
+  dgps_age_value : ExactDecimal?
+  dgps_station_value : String?
+} derive(Eq, @debug.Debug)
+pub fn GgaRecord::altitude(Self) -> ExactDecimal?
+pub fn GgaRecord::encode(Self) -> Result[String, NmeaError]
+pub fn GgaRecord::geoid_separation(Self) -> ExactDecimal?
+pub fn GgaRecord::hdop(Self) -> ExactDecimal?
+pub fn GgaRecord::latitude(Self) -> Coordinate?
+pub fn GgaRecord::longitude(Self) -> Coordinate?
+pub fn GgaRecord::quality(Self) -> GgaFixQuality
+pub fn GgaRecord::satellites(Self) -> Int
+pub fn GgaRecord::time(Self) -> UtcTime
 
 pub(all) struct NmeaChecksum {
   value : Int
