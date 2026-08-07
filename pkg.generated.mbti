@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn analyze_frame_batch(Array[NmeaFrame]) -> NmeaBatch
+
 pub fn analyze_track_quality(Track, QualityThresholds) -> TrackQualityReport
 
 pub fn coordinate_wire_text(Coordinate) -> String
@@ -17,6 +19,8 @@ pub fn haversine_distance_meters(Double, Double, Double, Double) -> Result[Doubl
 pub fn initial_bearing_degrees(Double, Double, Double, Double) -> Result[Double, NmeaError]
 
 pub let mean_earth_radius_meters : Double
+
+pub fn parse_batch(Array[String], policy? : ParsePolicy, limits? : FrameLimits) -> NmeaBatch
 
 pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaFrame, NmeaError]
 
@@ -58,6 +62,27 @@ pub fn[T] BatchResult::count(Self[T]) -> Int
 pub fn[T] BatchResult::items(Self[T]) -> Array[SentenceResult[T]]
 pub fn[T] BatchResult::new(Array[SentenceResult[T]]) -> Self[T]
 
+pub(all) struct BatchSummary {
+  total_value : Int
+  successes_value : Int
+  failures_value : Int
+  formatter_entries_value : Array[StringCountEntry]
+  talker_entries_value : Array[StringCountEntry]
+  checksum_entries_value : Array[ChecksumCountEntry]
+  error_entries_value : Array[StringCountEntry]
+} derive(Eq, @debug.Debug)
+pub fn BatchSummary::checksum_count(Self, ChecksumStatus) -> Int
+pub fn BatchSummary::checksum_entries(Self) -> Array[ChecksumCountEntry]
+pub fn BatchSummary::error_count(Self, String) -> Int
+pub fn BatchSummary::error_entries(Self) -> Array[StringCountEntry]
+pub fn BatchSummary::failures(Self) -> Int
+pub fn BatchSummary::formatter_count(Self, String) -> Int
+pub fn BatchSummary::formatter_entries(Self) -> Array[StringCountEntry]
+pub fn BatchSummary::successes(Self) -> Int
+pub fn BatchSummary::talker_count(Self, String) -> Int
+pub fn BatchSummary::talker_entries(Self) -> Array[StringCountEntry]
+pub fn BatchSummary::total(Self) -> Int
+
 pub(all) struct BoundingBox {
   minimum_latitude_value : Double
   maximum_latitude_value : Double
@@ -69,6 +94,13 @@ pub fn BoundingBox::maximum_longitude(Self) -> Double
 pub fn BoundingBox::minimum_latitude(Self) -> Double
 pub fn BoundingBox::minimum_longitude(Self) -> Double
 pub fn BoundingBox::new(Double, Double, Double, Double) -> Result[Self, NmeaError]
+
+pub(all) struct ChecksumCountEntry {
+  status_value : ChecksumStatus
+  mut count_value : Int
+} derive(Eq, @debug.Debug)
+pub fn ChecksumCountEntry::count(Self) -> Int
+pub fn ChecksumCountEntry::status(Self) -> ChecksumStatus
 
 pub(all) enum ChecksumStatus {
   PresentValid
@@ -306,6 +338,13 @@ pub fn GsvRecord::signal_id(Self) -> String?
 pub fn GsvRecord::total_messages(Self) -> Int
 pub fn GsvRecord::total_satellites(Self) -> Int
 
+pub(all) struct NmeaBatch {
+  items_value : Array[SentenceResult[NmeaRecord]]
+  summary_value : BatchSummary
+} derive(Eq, @debug.Debug)
+pub fn NmeaBatch::items(Self) -> Array[SentenceResult[NmeaRecord]]
+pub fn NmeaBatch::summary(Self) -> BatchSummary
+
 pub(all) struct NmeaChecksum {
   value : Int
 }
@@ -492,6 +531,13 @@ pub fn StreamLimits::frame_limits(Self) -> FrameLimits
 pub fn StreamLimits::max_buffer_bytes(Self) -> Int
 pub fn StreamLimits::new(Int, frame_limits? : FrameLimits) -> Result[Self, NmeaError]
 pub fn StreamLimits::standard() -> Self
+
+pub(all) struct StringCountEntry {
+  key_value : String
+  mut count_value : Int
+} derive(Eq, @debug.Debug)
+pub fn StringCountEntry::count(Self) -> Int
+pub fn StringCountEntry::key(Self) -> String
 
 pub(all) struct Track {
   points_value : Array[TrackPoint]
