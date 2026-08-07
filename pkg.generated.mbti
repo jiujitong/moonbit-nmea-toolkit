@@ -192,6 +192,26 @@ pub(all) enum GsaSelection {
   ManualSelection
 } derive(Eq, @debug.Debug)
 
+pub struct GsvAssembler {
+  pending_value : Array[PendingGsvAssembly]
+}
+pub fn GsvAssembler::new() -> Self
+pub fn GsvAssembler::pending_count(Self) -> Int
+pub fn GsvAssembler::push(Self, GsvRecord, record_index~ : Int) -> Result[GsvAssembly?, NmeaError]
+
+pub(all) struct GsvAssembly {
+  talker_value : String
+  signal_id_value : String?
+  total_satellites_value : Int
+  observations_value : Array[SatelliteObservation]
+  source_record_indexes_value : Array[Int]
+} derive(Eq, @debug.Debug)
+pub fn GsvAssembly::observations(Self) -> Array[SatelliteObservation]
+pub fn GsvAssembly::signal_id(Self) -> String?
+pub fn GsvAssembly::source_record_indexes(Self) -> Array[Int]
+pub fn GsvAssembly::talker(Self) -> String
+pub fn GsvAssembly::total_satellites(Self) -> Int
+
 pub(all) struct GsvRecord {
   talker_value : String
   total_messages_value : Int
@@ -280,6 +300,8 @@ pub(all) enum ParsePolicy {
   Strict
   Lenient
 } derive(Eq, @debug.Debug)
+
+type PendingGsvAssembly
 
 pub(all) struct RawRecord {
   frame_value : NmeaFrame
