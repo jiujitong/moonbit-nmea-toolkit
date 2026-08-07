@@ -1,0 +1,112 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jiujitong/nmea-toolkit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct BatchResult[T] {
+  item_values : Array[SentenceResult[T]]
+} derive(Eq, @debug.Debug)
+pub fn[T] BatchResult::count(Self[T]) -> Int
+pub fn[T] BatchResult::items(Self[T]) -> Array[SentenceResult[T]]
+pub fn[T] BatchResult::new(Array[SentenceResult[T]]) -> Self[T]
+
+pub(all) enum ChecksumStatus {
+  PresentValid
+  PresentInvalid
+  MissingChecksum
+  NotChecked
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Diagnostic {
+  code : String
+  severity : Severity
+  message : String
+  source : SourceRef
+} derive(Eq, @debug.Debug)
+pub fn Diagnostic::code(Self) -> String
+pub fn Diagnostic::message(Self) -> String
+pub fn Diagnostic::new(NmeaErrorCode, Severity, String, SourceRef) -> Self
+pub fn Diagnostic::severity(Self) -> Severity
+pub fn Diagnostic::source(Self) -> SourceRef
+
+pub(all) struct NmeaError {
+  diagnostic : Diagnostic
+} derive(Eq, @debug.Debug)
+pub fn NmeaError::code(Self) -> String
+pub fn NmeaError::diagnostic(Self) -> Diagnostic
+pub fn NmeaError::from_diagnostic(Diagnostic) -> Self
+pub fn NmeaError::severity(Self) -> Severity
+
+pub(all) enum NmeaErrorCode {
+  FramingMissingStart
+  FramingInvalidPrefix
+  FramingMissingChecksumDelimiter
+  FramingTooLong
+  ChecksumMissing
+  ChecksumMalformed
+  ChecksumMismatch
+  FieldMissing
+  FieldEmpty
+  FieldInvalidInteger
+  FieldInvalidDecimal
+  CoordinateInvalid
+  DateInvalid
+  TimeInvalid
+  SentenceUnsupported
+  SentenceInvalid
+  StreamLimitExceeded
+  GsvAssemblyInvalid
+  FusionConflict
+  TrackQualityIssue
+} derive(Eq, @debug.Debug)
+pub fn NmeaErrorCode::code(Self) -> String
+
+pub(all) enum ParsePolicy {
+  Strict
+  Lenient
+} derive(Eq, @debug.Debug)
+
+pub struct SentenceResult[T] {
+  record_index_value : Int
+  formatter_value : String?
+  checksum_status_value : ChecksumStatus
+  value_value : T?
+  error_value : NmeaError?
+} derive(Eq, @debug.Debug)
+pub fn[T] SentenceResult::checksum_status(Self[T]) -> ChecksumStatus
+pub fn[T] SentenceResult::err(Int, ChecksumStatus, NmeaError) -> Self[T]
+pub fn[T] SentenceResult::error(Self[T]) -> NmeaError?
+pub fn[T] SentenceResult::formatter(Self[T]) -> String?
+pub fn[T] SentenceResult::ok(Int, String, ChecksumStatus, value? : T?) -> Self[T]
+pub fn[T] SentenceResult::record_index(Self[T]) -> Int
+pub fn[T] SentenceResult::value(Self[T]) -> T?
+
+pub(all) enum Severity {
+  Info
+  Warning
+  Error
+} derive(Eq, @debug.Debug)
+
+pub(all) struct SourceRef {
+  record_index : Int
+  field_index : Int?
+  byte_offset : Int?
+} derive(Eq, @debug.Debug)
+pub fn SourceRef::byte(Int, Int) -> Self
+pub fn SourceRef::byte_offset(Self) -> Int?
+pub fn SourceRef::field(Int, Int, byte_offset? : Int?) -> Self
+pub fn SourceRef::field_index(Self) -> Int?
+pub fn SourceRef::record_index(Self) -> Int
+pub fn SourceRef::sentence(Int) -> Self
+
+// Type aliases
+
+// Traits
+
