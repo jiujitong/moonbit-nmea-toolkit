@@ -36,6 +36,19 @@ pub fn Diagnostic::new(NmeaErrorCode, Severity, String, SourceRef) -> Self
 pub fn Diagnostic::severity(Self) -> Severity
 pub fn Diagnostic::source(Self) -> SourceRef
 
+pub(all) struct ExactDecimal {
+  coefficient_value : Int64
+  scale_value : Int
+  negative_zero_value : Bool
+} derive(Eq, @debug.Debug)
+pub fn ExactDecimal::coefficient(Self) -> Int64
+pub fn ExactDecimal::compare(Self, Self) -> Int
+pub fn ExactDecimal::is_negative_zero(Self) -> Bool
+pub fn ExactDecimal::parse(String, max_scale? : Int) -> Result[Self, NmeaError]
+pub fn ExactDecimal::scale(Self) -> Int
+pub fn ExactDecimal::to_double(Self) -> Double
+pub fn ExactDecimal::to_string(Self) -> String
+
 pub(all) struct NmeaError {
   diagnostic : Diagnostic
 } derive(Eq, @debug.Debug)
