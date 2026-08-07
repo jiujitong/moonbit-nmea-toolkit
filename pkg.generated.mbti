@@ -50,6 +50,18 @@ pub fn ExactDecimal::scale(Self) -> Int
 pub fn ExactDecimal::to_double(Self) -> Double
 pub fn ExactDecimal::to_string(Self) -> String
 
+pub(all) struct FieldCursor {
+  fields_value : Array[String]
+  record_index_value : Int
+} derive(@debug.Debug)
+pub fn FieldCursor::decimal(Self, Int, max_scale? : Int) -> Result[ExactDecimal, NmeaError]
+pub fn FieldCursor::integer(Self, Int, min? : Int, max? : Int) -> Result[Int, NmeaError]
+pub fn FieldCursor::length(Self) -> Int
+pub fn FieldCursor::new(Array[String], record_index? : Int) -> Self
+pub fn FieldCursor::optional(Self, Int) -> Result[String?, NmeaError]
+pub fn FieldCursor::record_index(Self) -> Int
+pub fn FieldCursor::required(Self, Int) -> Result[String, NmeaError]
+
 pub(all) struct FrameLimits {
   max_sentence_bytes : Int
   max_fields : Int
