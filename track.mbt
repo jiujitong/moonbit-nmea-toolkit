@@ -5,6 +5,9 @@ pub(all) struct TrackPoint {
   altitude_value : ExactDecimal?
   datetime_value : UtcDateTime?
   reported_speed_knots_value : ExactDecimal?
+  quality_value : GgaFixQuality?
+  satellites_value : Int?
+  usable_value : Bool
   source_record_indexes_value : Array[Int]
 } derive(Eq, Debug)
 
@@ -49,6 +52,9 @@ pub fn TrackPoint::new(
   altitude? : ExactDecimal? = None,
   datetime? : UtcDateTime? = None,
   reported_speed_knots? : ExactDecimal? = None,
+  quality? : GgaFixQuality? = None,
+  satellites? : Int? = None,
+  usable? : Bool = true,
   source_record_indexes? : Array[Int] = [],
 ) -> Result[TrackPoint, NmeaError] {
   match validate_position(latitude, longitude) {
@@ -60,6 +66,9 @@ pub fn TrackPoint::new(
         altitude_value: altitude,
         datetime_value: datetime,
         reported_speed_knots_value: reported_speed_knots,
+        quality_value: quality,
+        satellites_value: satellites,
+        usable_value: usable,
         source_record_indexes_value: source_record_indexes.copy(),
       })
   }
@@ -85,6 +94,9 @@ pub fn TrackPoint::from_fused(fix : FusedFix) -> Result[TrackPoint, NmeaError] {
     altitude=fix.altitude_value,
     datetime~,
     reported_speed_knots=fix.speed_knots_value,
+    quality=fix.quality_value,
+    satellites=fix.satellites_value,
+    usable=fix.usable_value,
     source_record_indexes=fix.source_record_indexes_value,
   )
 }
@@ -235,6 +247,21 @@ pub fn TrackPoint::reported_speed_knots(self : TrackPoint) -> ExactDecimal? {
 }
 
 ///|
+pub fn TrackPoint::quality(self : TrackPoint) -> GgaFixQuality? {
+  self.quality_value
+}
+
+///|
+pub fn TrackPoint::satellites(self : TrackPoint) -> Int? {
+  self.satellites_value
+}
+
+///|
+pub fn TrackPoint::usable(self : TrackPoint) -> Bool {
+  self.usable_value
+}
+
+///|
 pub fn TrackPoint::source_record_indexes(self : TrackPoint) -> Array[Int] {
   self.source_record_indexes_value.copy()
 }
@@ -272,6 +299,33 @@ pub fn TrackSegment::derived_speed_mps(self : TrackSegment) -> Double? {
 ///|
 pub fn BoundingBox::minimum_latitude(self : BoundingBox) -> Double {
   self.minimum_latitude_value
+}
+
+///|
+pub fn BoundingBox::new(
+  minimum_latitude : Double,
+  maximum_latitude : Double,
+  minimum_longitude : Double,
+  maximum_longitude : Double,
+) -> Result[BoundingBox, NmeaError] {
+  match validate_position(minimum_latitude, minimum_longitude) {
+    Err(error) => return Err(error)
+    Ok(_) => ()
+  }
+  match validate_position(maximum_latitude, maximum_longitude) {
+    Err(error) => return Err(error)
+    Ok(_) => ()
+  }
+  if minimum_latitude > maximum_latitude ||
+    minimum_longitude > maximum_longitude {
+    return Err(geographic_error("bounding box minimum exceeds maximum"))
+  }
+  Ok({
+    minimum_latitude_value: minimum_latitude,
+    maximum_latitude_value: maximum_latitude,
+    minimum_longitude_value: minimum_longitude,
+    maximum_longitude_value: maximum_longitude,
+  })
 }
 
 ///|

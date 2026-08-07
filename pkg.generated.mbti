@@ -6,7 +6,11 @@ import {
 }
 
 // Values
+pub fn analyze_track_quality(Track, QualityThresholds) -> TrackQualityReport
+
 pub fn coordinate_wire_text(Coordinate) -> String
+
+pub fn filter_track(Track, TrackFilter, report? : TrackQualityReport?) -> Result[Track, NmeaError]
 
 pub fn haversine_distance_meters(Double, Double, Double, Double) -> Result[Double, NmeaError]
 
@@ -64,6 +68,7 @@ pub fn BoundingBox::maximum_latitude(Self) -> Double
 pub fn BoundingBox::maximum_longitude(Self) -> Double
 pub fn BoundingBox::minimum_latitude(Self) -> Double
 pub fn BoundingBox::minimum_longitude(Self) -> Double
+pub fn BoundingBox::new(Double, Double, Double, Double) -> Result[Self, NmeaError]
 
 pub(all) enum ChecksumStatus {
   PresentValid
@@ -378,6 +383,17 @@ pub(all) enum ParsePolicy {
 
 type PendingGsvAssembly
 
+pub(all) struct QualityThresholds {
+  max_gap_millis_value : Int64
+  max_segment_distance_meters_value : Double
+  max_speed_mps_value : Double
+  max_speed_mismatch_mps_value : Double
+  minimum_satellites_value : Int
+  minimum_fix_quality_rank_value : Int
+} derive(Eq, @debug.Debug)
+pub fn QualityThresholds::new(max_gap_millis? : Int64, max_segment_distance_meters? : Double, max_speed_mps? : Double, max_speed_mismatch_mps? : Double, minimum_satellites? : Int, minimum_fix_quality_rank? : Int) -> Result[Self, NmeaError]
+pub fn QualityThresholds::standard() -> Self
+
 pub(all) struct RawRecord {
   frame_value : NmeaFrame
 } derive(Eq, @debug.Debug)
@@ -487,12 +503,48 @@ pub fn Track::points(Self) -> Array[TrackPoint]
 pub fn Track::segments(Self) -> Array[TrackSegment]
 pub fn Track::summary(Self) -> TrackSummary
 
+pub(all) struct TrackFilter {
+  start_time_value : UtcDateTime?
+  end_time_value : UtcDateTime?
+  bounds_value : BoundingBox?
+  minimum_fix_quality_rank_value : Int?
+  maximum_severity_value : Severity?
+} derive(Eq, @debug.Debug)
+pub fn TrackFilter::new(start_time? : UtcDateTime?, end_time? : UtcDateTime?, bounds? : BoundingBox?, minimum_fix_quality_rank? : Int?, maximum_severity? : Severity?) -> Result[Self, NmeaError]
+
+pub(all) struct TrackFinding {
+  kind_value : TrackFindingKind
+  severity_value : Severity
+  point_index_value : Int?
+  segment_index_value : Int?
+  diagnostic_value : Diagnostic
+} derive(Eq, @debug.Debug)
+pub fn TrackFinding::diagnostic(Self) -> Diagnostic
+pub fn TrackFinding::kind(Self) -> TrackFindingKind
+pub fn TrackFinding::point_index(Self) -> Int?
+pub fn TrackFinding::segment_index(Self) -> Int?
+pub fn TrackFinding::severity(Self) -> Severity
+
+pub(all) enum TrackFindingKind {
+  NoFixFinding
+  LowSatellitesFinding
+  LowFixQualityFinding
+  NonMonotonicTimeFinding
+  LongGapFinding
+  CoordinateJumpFinding
+  ExcessiveSpeedFinding
+  SpeedMismatchFinding
+} derive(Eq, @debug.Debug)
+
 pub(all) struct TrackPoint {
   latitude_value : Double
   longitude_value : Double
   altitude_value : ExactDecimal?
   datetime_value : UtcDateTime?
   reported_speed_knots_value : ExactDecimal?
+  quality_value : GgaFixQuality?
+  satellites_value : Int?
+  usable_value : Bool
   source_record_indexes_value : Array[Int]
 } derive(Eq, @debug.Debug)
 pub fn TrackPoint::altitude(Self) -> ExactDecimal?
@@ -500,9 +552,17 @@ pub fn TrackPoint::datetime(Self) -> UtcDateTime?
 pub fn TrackPoint::from_fused(FusedFix) -> Result[Self, NmeaError]
 pub fn TrackPoint::latitude(Self) -> Double
 pub fn TrackPoint::longitude(Self) -> Double
-pub fn TrackPoint::new(Double, Double, altitude? : ExactDecimal?, datetime? : UtcDateTime?, reported_speed_knots? : ExactDecimal?, source_record_indexes? : Array[Int]) -> Result[Self, NmeaError]
+pub fn TrackPoint::new(Double, Double, altitude? : ExactDecimal?, datetime? : UtcDateTime?, reported_speed_knots? : ExactDecimal?, quality? : GgaFixQuality?, satellites? : Int?, usable? : Bool, source_record_indexes? : Array[Int]) -> Result[Self, NmeaError]
+pub fn TrackPoint::quality(Self) -> GgaFixQuality?
 pub fn TrackPoint::reported_speed_knots(Self) -> ExactDecimal?
+pub fn TrackPoint::satellites(Self) -> Int?
 pub fn TrackPoint::source_record_indexes(Self) -> Array[Int]
+pub fn TrackPoint::usable(Self) -> Bool
+
+pub(all) struct TrackQualityReport {
+  findings_value : Array[TrackFinding]
+} derive(Eq, @debug.Debug)
+pub fn TrackQualityReport::findings(Self) -> Array[TrackFinding]
 
 pub(all) struct TrackSegment {
   start_index_value : Int
