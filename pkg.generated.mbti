@@ -8,6 +8,12 @@ import {
 // Values
 pub fn coordinate_wire_text(Coordinate) -> String
 
+pub fn haversine_distance_meters(Double, Double, Double, Double) -> Result[Double, NmeaError]
+
+pub fn initial_bearing_degrees(Double, Double, Double, Double) -> Result[Double, NmeaError]
+
+pub let mean_earth_radius_meters : Double
+
 pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaFrame, NmeaError]
 
 pub fn parse_gga(NmeaFrame) -> Result[GgaRecord, NmeaError]
@@ -31,6 +37,8 @@ pub fn parse_sentence(String, policy? : ParsePolicy, limits? : FrameLimits) -> R
 pub fn parse_vtg(NmeaFrame) -> Result[VtgRecord, NmeaError]
 
 pub fn parse_zda(NmeaFrame) -> Result[ZdaRecord, NmeaError]
+
+pub fn speed_meters_per_second(Double, elapsed_millis~ : Int64) -> Result[Double, NmeaError]
 
 pub fn utc_date_rmc_wire(UtcDate) -> String
 
@@ -317,6 +325,7 @@ pub(all) enum NmeaErrorCode {
   StreamLimitExceeded
   GsvAssemblyInvalid
   FusionConflict
+  GeographicInvalid
   TrackQualityIssue
 } derive(Eq, @debug.Debug)
 pub fn NmeaErrorCode::code(Self) -> String

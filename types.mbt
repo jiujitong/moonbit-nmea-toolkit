@@ -40,6 +40,7 @@ pub(all) enum NmeaErrorCode {
   StreamLimitExceeded
   GsvAssemblyInvalid
   FusionConflict
+  GeographicInvalid
   TrackQualityIssue
 } derive(Eq, Debug)
 
@@ -133,6 +134,7 @@ pub fn NmeaErrorCode::code(self : NmeaErrorCode) -> String {
     StreamLimitExceeded => "stream.limit_exceeded"
     GsvAssemblyInvalid => "gsv.assembly_invalid"
     FusionConflict => "fusion.conflict"
+    GeographicInvalid => "geo.invalid"
     TrackQualityIssue => "track.quality_issue"
   }
 }
