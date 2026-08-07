@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaFrame, NmeaError]
 
 // Errors
 
@@ -49,6 +50,20 @@ pub fn ExactDecimal::scale(Self) -> Int
 pub fn ExactDecimal::to_double(Self) -> Double
 pub fn ExactDecimal::to_string(Self) -> String
 
+pub(all) struct FrameLimits {
+  max_sentence_bytes : Int
+  max_fields : Int
+  max_field_bytes : Int
+} derive(Eq, @debug.Debug)
+pub fn FrameLimits::standard() -> Self
+
+pub(all) struct NmeaChecksum {
+  value : Int
+}
+pub fn NmeaChecksum::calculate(String) -> Int
+pub fn NmeaChecksum::hex(Int) -> String
+pub fn NmeaChecksum::verify(String, String) -> Bool
+
 pub(all) struct NmeaError {
   diagnostic : Diagnostic
 } derive(Eq, @debug.Debug)
@@ -80,6 +95,22 @@ pub(all) enum NmeaErrorCode {
   TrackQualityIssue
 } derive(Eq, @debug.Debug)
 pub fn NmeaErrorCode::code(Self) -> String
+
+pub(all) struct NmeaFrame {
+  prefix_value : UInt16
+  talker_value : String
+  formatter_value : String
+  fields_value : Array[String]
+  checksum_status_value : ChecksumStatus
+  checksum_value : Int?
+} derive(Eq, @debug.Debug)
+pub fn NmeaFrame::checksum_status(Self) -> ChecksumStatus
+pub fn NmeaFrame::encode(Self) -> String
+pub fn NmeaFrame::fields(Self) -> Array[String]
+pub fn NmeaFrame::formatter(Self) -> String
+pub fn NmeaFrame::new(UInt16, String, String, Array[String]) -> Self
+pub fn NmeaFrame::prefix(Self) -> UInt16
+pub fn NmeaFrame::talker(Self) -> String
 
 pub(all) enum ParsePolicy {
   Strict
