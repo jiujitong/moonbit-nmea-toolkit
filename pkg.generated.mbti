@@ -8,6 +8,10 @@ import {
 // Values
 pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaFrame, NmeaError]
 
+pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
+
+pub fn parse_longitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
+
 // Errors
 
 // Types and methods
@@ -23,6 +27,22 @@ pub(all) enum ChecksumStatus {
   PresentInvalid
   MissingChecksum
   NotChecked
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Coordinate {
+  axis_value : CoordinateAxis
+  degrees_value : Double
+  wire_value : ExactDecimal
+  hemisphere_value : UInt16
+} derive(Eq, @debug.Debug)
+pub fn Coordinate::axis(Self) -> CoordinateAxis
+pub fn Coordinate::degrees(Self) -> Double
+pub fn Coordinate::hemisphere(Self) -> UInt16
+pub fn Coordinate::wire(Self) -> ExactDecimal
+
+pub(all) enum CoordinateAxis {
+  Latitude
+  Longitude
 } derive(Eq, @debug.Debug)
 
 pub(all) struct Diagnostic {
