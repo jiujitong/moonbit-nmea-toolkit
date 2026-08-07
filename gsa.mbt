@@ -129,3 +129,39 @@ pub fn GsaRecord::hdop(self : GsaRecord) -> ExactDecimal? {
 pub fn GsaRecord::vdop(self : GsaRecord) -> ExactDecimal? {
   self.vdop_value
 }
+
+///|
+fn gsa_decimal_text(value : ExactDecimal?) -> String {
+  match value {
+    Some(decimal) => decimal.to_string()
+    None => ""
+  }
+}
+
+///|
+pub fn GsaRecord::encode(self : GsaRecord) -> Result[String, NmeaError] {
+  if self.satellite_ids_value.length() > 12 {
+    return Err(gsa_error("GSA cannot encode more than 12 satellite slots"))
+  }
+  let fields = [
+    match self.selection_value {
+      AutomaticSelection => "A"
+      ManualSelection => "M"
+    },
+    match self.fix_mode_value {
+      NoDimensionalFix => "1"
+      TwoDimensional => "2"
+      ThreeDimensional => "3"
+    },
+  ]
+  for satellite in self.satellite_ids_value {
+    fields.push(satellite)
+  }
+  while fields.length() < 14 {
+    fields.push("")
+  }
+  fields.push(gsa_decimal_text(self.pdop_value))
+  fields.push(gsa_decimal_text(self.hdop_value))
+  fields.push(gsa_decimal_text(self.vdop_value))
+  Ok(NmeaFrame::new(36, self.talker_value, "GSA", fields).encode())
+}

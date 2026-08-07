@@ -80,3 +80,20 @@ pub fn ZdaRecord::local_zone_hours(self : ZdaRecord) -> Int {
 pub fn ZdaRecord::local_zone_minutes(self : ZdaRecord) -> Int {
   self.local_zone_minutes_value
 }
+
+///|
+pub fn ZdaRecord::encode(self : ZdaRecord) -> Result[String, NmeaError] {
+  let fields = [
+    utc_time_wire(self.time_value),
+    pad2(self.date_value.day_value),
+    pad2(self.date_value.month_value),
+    self.date_value.year_value.to_string(),
+    if self.local_zone_hours_value < 0 {
+      "-" + pad2(-self.local_zone_hours_value)
+    } else {
+      pad2(self.local_zone_hours_value)
+    },
+    pad2(self.local_zone_minutes_value),
+  ]
+  Ok(NmeaFrame::new(36, self.talker_value, "ZDA", fields).encode())
+}

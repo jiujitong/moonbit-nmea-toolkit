@@ -161,3 +161,34 @@ pub fn GsvRecord::observations(self : GsvRecord) -> Array[SatelliteObservation] 
 pub fn GsvRecord::signal_id(self : GsvRecord) -> String? {
   self.signal_id_value
 }
+
+///|
+fn gsv_integer_text(value : Int?) -> String {
+  match value {
+    Some(integer) => integer.to_string()
+    None => ""
+  }
+}
+
+///|
+pub fn GsvRecord::encode(self : GsvRecord) -> Result[String, NmeaError] {
+  if self.observations_value.length() > 4 {
+    return Err(gsv_error("GSV cannot encode more than four observations"))
+  }
+  let fields = [
+    self.total_messages_value.to_string(),
+    self.message_number_value.to_string(),
+    self.total_satellites_value.to_string(),
+  ]
+  for observation in self.observations_value {
+    fields.push(observation.satellite_id_value)
+    fields.push(gsv_integer_text(observation.elevation_degrees_value))
+    fields.push(gsv_integer_text(observation.azimuth_degrees_value))
+    fields.push(gsv_integer_text(observation.snr_value))
+  }
+  match self.signal_id_value {
+    Some(signal_id) => fields.push(signal_id)
+    None => ()
+  }
+  Ok(NmeaFrame::new(36, self.talker_value, "GSV", fields).encode())
+}

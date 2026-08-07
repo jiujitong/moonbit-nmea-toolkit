@@ -104,3 +104,31 @@ pub fn GllRecord::status(self : GllRecord) -> RmcStatus {
 pub fn GllRecord::mode(self : GllRecord) -> String? {
   self.mode_value
 }
+
+///|
+pub fn GllRecord::encode(self : GllRecord) -> Result[String, NmeaError] {
+  let fields = [
+    coordinate_wire_text(self.latitude_value),
+    if self.latitude_value.hemisphere_value == 78 {
+      "N"
+    } else {
+      "S"
+    },
+    coordinate_wire_text(self.longitude_value),
+    if self.longitude_value.hemisphere_value == 69 {
+      "E"
+    } else {
+      "W"
+    },
+    utc_time_wire(self.time_value),
+    match self.status_value {
+      Active => "A"
+      Void => "V"
+    },
+  ]
+  match self.mode_value {
+    Some(mode) => fields.push(mode)
+    None => ()
+  }
+  Ok(NmeaFrame::new(36, self.talker_value, "GLL", fields).encode())
+}

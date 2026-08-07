@@ -157,6 +157,7 @@ pub(all) struct GllRecord {
   status_value : RmcStatus
   mode_value : String?
 } derive(Eq, @debug.Debug)
+pub fn GllRecord::encode(Self) -> Result[String, NmeaError]
 pub fn GllRecord::latitude(Self) -> Coordinate
 pub fn GllRecord::longitude(Self) -> Coordinate
 pub fn GllRecord::mode(Self) -> String?
@@ -178,6 +179,7 @@ pub(all) struct GsaRecord {
   hdop_value : ExactDecimal?
   vdop_value : ExactDecimal?
 } derive(Eq, @debug.Debug)
+pub fn GsaRecord::encode(Self) -> Result[String, NmeaError]
 pub fn GsaRecord::fix_mode(Self) -> GsaFixMode
 pub fn GsaRecord::hdop(Self) -> ExactDecimal?
 pub fn GsaRecord::pdop(Self) -> ExactDecimal?
@@ -198,6 +200,7 @@ pub(all) struct GsvRecord {
   observations_value : Array[SatelliteObservation]
   signal_id_value : String?
 } derive(Eq, @debug.Debug)
+pub fn GsvRecord::encode(Self) -> Result[String, NmeaError]
 pub fn GsvRecord::message_number(Self) -> Int
 pub fn GsvRecord::observations(Self) -> Array[SatelliteObservation]
 pub fn GsvRecord::signal_id(Self) -> String?
@@ -269,6 +272,7 @@ pub(all) enum NmeaRecord {
   GllRecordValue(GllRecord)
   RawRecordValue(RawRecord)
 } derive(Eq, @debug.Debug)
+pub fn NmeaRecord::encode(Self) -> Result[String, NmeaError]
 pub fn NmeaRecord::formatter(Self) -> String
 pub fn NmeaRecord::talker(Self) -> String
 
@@ -394,6 +398,7 @@ pub(all) struct VtgRecord {
   speed_kph_value : ExactDecimal?
   mode_value : String?
 } derive(Eq, @debug.Debug)
+pub fn VtgRecord::encode(Self) -> Result[String, NmeaError]
 pub fn VtgRecord::magnetic_course(Self) -> ExactDecimal?
 pub fn VtgRecord::mode(Self) -> String?
 pub fn VtgRecord::speed_knots(Self) -> ExactDecimal?
@@ -408,6 +413,7 @@ pub(all) struct ZdaRecord {
   local_zone_minutes_value : Int
 } derive(Eq, @debug.Debug)
 pub fn ZdaRecord::date(Self) -> UtcDate
+pub fn ZdaRecord::encode(Self) -> Result[String, NmeaError]
 pub fn ZdaRecord::local_zone_hours(Self) -> Int
 pub fn ZdaRecord::local_zone_minutes(Self) -> Int
 pub fn ZdaRecord::time(Self) -> UtcTime

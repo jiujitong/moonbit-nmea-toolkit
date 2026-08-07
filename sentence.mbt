@@ -101,3 +101,17 @@ pub fn NmeaRecord::talker(self : NmeaRecord) -> String {
 pub fn RawRecord::frame(self : RawRecord) -> NmeaFrame {
   self.frame_value
 }
+
+///|
+pub fn NmeaRecord::encode(self : NmeaRecord) -> Result[String, NmeaError] {
+  match self {
+    GgaRecordValue(value) => value.encode()
+    RmcRecordValue(value) => value.encode()
+    GsaRecordValue(value) => value.encode()
+    GsvRecordValue(value) => value.encode()
+    VtgRecordValue(value) => value.encode()
+    ZdaRecordValue(value) => value.encode()
+    GllRecordValue(value) => value.encode()
+    RawRecordValue(raw) => Ok(raw.frame_value.encode())
+  }
+}

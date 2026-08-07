@@ -113,3 +113,30 @@ pub fn VtgRecord::speed_kph(self : VtgRecord) -> ExactDecimal? {
 pub fn VtgRecord::mode(self : VtgRecord) -> String? {
   self.mode_value
 }
+
+///|
+fn vtg_decimal_text(value : ExactDecimal?) -> String {
+  match value {
+    Some(decimal) => decimal.to_string()
+    None => ""
+  }
+}
+
+///|
+pub fn VtgRecord::encode(self : VtgRecord) -> Result[String, NmeaError] {
+  let fields = [
+    vtg_decimal_text(self.true_course_value),
+    "T",
+    vtg_decimal_text(self.magnetic_course_value),
+    "M",
+    vtg_decimal_text(self.speed_knots_value),
+    "N",
+    vtg_decimal_text(self.speed_kph_value),
+    "K",
+  ]
+  match self.mode_value {
+    Some(mode) => fields.push(mode)
+    None => ()
+  }
+  Ok(NmeaFrame::new(36, self.talker_value, "VTG", fields).encode())
+}
