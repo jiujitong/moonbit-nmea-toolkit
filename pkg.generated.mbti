@@ -357,6 +357,28 @@ pub fn SourceRef::field_index(Self) -> Int?
 pub fn SourceRef::record_index(Self) -> Int
 pub fn SourceRef::sentence(Int) -> Self
 
+pub struct StreamDecoder {
+  policy_value : ParsePolicy
+  limits_value : StreamLimits
+  buffer_value : Array[Byte]
+  mut record_index_value : Int
+  mut discarding_value : Bool
+  mut skip_lf_value : Bool
+}
+pub fn StreamDecoder::buffered_bytes(Self) -> Int
+pub fn StreamDecoder::finish(Self) -> Array[SentenceResult[NmeaRecord]]
+pub fn StreamDecoder::new(policy? : ParsePolicy, limits? : StreamLimits) -> Self
+pub fn StreamDecoder::push(Self, Bytes) -> Array[SentenceResult[NmeaRecord]]
+
+pub(all) struct StreamLimits {
+  max_buffer_bytes_value : Int
+  frame_limits_value : FrameLimits
+} derive(Eq, @debug.Debug)
+pub fn StreamLimits::frame_limits(Self) -> FrameLimits
+pub fn StreamLimits::max_buffer_bytes(Self) -> Int
+pub fn StreamLimits::new(Int, frame_limits? : FrameLimits) -> Result[Self, NmeaError]
+pub fn StreamLimits::standard() -> Self
+
 pub(all) struct UtcDate {
   year_value : Int
   month_value : Int
