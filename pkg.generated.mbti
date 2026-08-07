@@ -182,6 +182,39 @@ pub fn SourceRef::field_index(Self) -> Int?
 pub fn SourceRef::record_index(Self) -> Int
 pub fn SourceRef::sentence(Int) -> Self
 
+pub(all) struct UtcDate {
+  year_value : Int
+  month_value : Int
+  day_value : Int
+} derive(Eq, @debug.Debug)
+pub fn UtcDate::day(Self) -> Int
+pub fn UtcDate::month(Self) -> Int
+pub fn UtcDate::new(Int, Int, Int, SourceRef) -> Result[Self, NmeaError]
+pub fn UtcDate::parse_rmc(String, SourceRef) -> Result[Self, NmeaError]
+pub fn UtcDate::year(Self) -> Int
+
+pub(all) struct UtcDateTime {
+  date_value : UtcDate
+  time_value : UtcTime
+} derive(Eq, @debug.Debug)
+pub fn UtcDateTime::compare(Self, Self) -> Int
+pub fn UtcDateTime::millis_since(Self, Self) -> Int64
+pub fn UtcDateTime::new(UtcDate, UtcTime) -> Self
+
+pub(all) struct UtcTime {
+  hour_value : Int
+  minute_value : Int
+  second_value : Int
+  nanosecond_value : Int
+  second_wire_value : ExactDecimal
+} derive(Eq, @debug.Debug)
+pub fn UtcTime::hour(Self) -> Int
+pub fn UtcTime::minute(Self) -> Int
+pub fn UtcTime::nanosecond(Self) -> Int
+pub fn UtcTime::parse(String, SourceRef) -> Result[Self, NmeaError]
+pub fn UtcTime::second(Self) -> Int
+pub fn UtcTime::to_string(Self) -> String
+
 // Type aliases
 
 // Traits
