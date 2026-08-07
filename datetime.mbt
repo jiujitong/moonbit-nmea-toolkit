@@ -270,6 +270,16 @@ pub fn UtcDateTime::new(date : UtcDate, time : UtcTime) -> UtcDateTime {
 }
 
 ///|
+pub fn UtcDateTime::date(self : UtcDateTime) -> UtcDate {
+  self.date_value
+}
+
+///|
+pub fn UtcDateTime::time(self : UtcDateTime) -> UtcTime {
+  self.time_value
+}
+
+///|
 fn UtcDateTime::epoch_nanoseconds(self : UtcDateTime) -> Int64 {
   let day_seconds = self.date_value.days_since_epoch() * 86400L
   let time_seconds = (self.time_value.hour_value * 3600 +

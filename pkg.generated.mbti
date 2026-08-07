@@ -54,6 +54,17 @@ pub fn[T] BatchResult::count(Self[T]) -> Int
 pub fn[T] BatchResult::items(Self[T]) -> Array[SentenceResult[T]]
 pub fn[T] BatchResult::new(Array[SentenceResult[T]]) -> Self[T]
 
+pub(all) struct BoundingBox {
+  minimum_latitude_value : Double
+  maximum_latitude_value : Double
+  minimum_longitude_value : Double
+  maximum_longitude_value : Double
+} derive(Eq, @debug.Debug)
+pub fn BoundingBox::maximum_latitude(Self) -> Double
+pub fn BoundingBox::maximum_longitude(Self) -> Double
+pub fn BoundingBox::minimum_latitude(Self) -> Double
+pub fn BoundingBox::minimum_longitude(Self) -> Double
+
 pub(all) enum ChecksumStatus {
   PresentValid
   PresentInvalid
@@ -466,6 +477,61 @@ pub fn StreamLimits::max_buffer_bytes(Self) -> Int
 pub fn StreamLimits::new(Int, frame_limits? : FrameLimits) -> Result[Self, NmeaError]
 pub fn StreamLimits::standard() -> Self
 
+pub(all) struct Track {
+  points_value : Array[TrackPoint]
+  segments_value : Array[TrackSegment]
+  summary_value : TrackSummary
+} derive(Eq, @debug.Debug)
+pub fn Track::from_points(Array[TrackPoint]) -> Result[Self, NmeaError]
+pub fn Track::points(Self) -> Array[TrackPoint]
+pub fn Track::segments(Self) -> Array[TrackSegment]
+pub fn Track::summary(Self) -> TrackSummary
+
+pub(all) struct TrackPoint {
+  latitude_value : Double
+  longitude_value : Double
+  altitude_value : ExactDecimal?
+  datetime_value : UtcDateTime?
+  reported_speed_knots_value : ExactDecimal?
+  source_record_indexes_value : Array[Int]
+} derive(Eq, @debug.Debug)
+pub fn TrackPoint::altitude(Self) -> ExactDecimal?
+pub fn TrackPoint::datetime(Self) -> UtcDateTime?
+pub fn TrackPoint::from_fused(FusedFix) -> Result[Self, NmeaError]
+pub fn TrackPoint::latitude(Self) -> Double
+pub fn TrackPoint::longitude(Self) -> Double
+pub fn TrackPoint::new(Double, Double, altitude? : ExactDecimal?, datetime? : UtcDateTime?, reported_speed_knots? : ExactDecimal?, source_record_indexes? : Array[Int]) -> Result[Self, NmeaError]
+pub fn TrackPoint::reported_speed_knots(Self) -> ExactDecimal?
+pub fn TrackPoint::source_record_indexes(Self) -> Array[Int]
+
+pub(all) struct TrackSegment {
+  start_index_value : Int
+  end_index_value : Int
+  distance_meters_value : Double
+  bearing_degrees_value : Double
+  duration_millis_value : Int64?
+  derived_speed_mps_value : Double?
+} derive(Eq, @debug.Debug)
+pub fn TrackSegment::bearing_degrees(Self) -> Double
+pub fn TrackSegment::derived_speed_mps(Self) -> Double?
+pub fn TrackSegment::distance_meters(Self) -> Double
+pub fn TrackSegment::duration_millis(Self) -> Int64?
+pub fn TrackSegment::end_index(Self) -> Int
+pub fn TrackSegment::start_index(Self) -> Int
+
+pub(all) struct TrackSummary {
+  point_count_value : Int
+  segment_count_value : Int
+  total_distance_meters_value : Double
+  total_duration_millis_value : Int64?
+  bounds_value : BoundingBox?
+} derive(Eq, @debug.Debug)
+pub fn TrackSummary::bounds(Self) -> BoundingBox?
+pub fn TrackSummary::point_count(Self) -> Int
+pub fn TrackSummary::segment_count(Self) -> Int
+pub fn TrackSummary::total_distance_meters(Self) -> Double
+pub fn TrackSummary::total_duration_millis(Self) -> Int64?
+
 pub(all) struct UtcDate {
   year_value : Int
   month_value : Int
@@ -482,8 +548,10 @@ pub(all) struct UtcDateTime {
   time_value : UtcTime
 } derive(Eq, @debug.Debug)
 pub fn UtcDateTime::compare(Self, Self) -> Int
+pub fn UtcDateTime::date(Self) -> UtcDate
 pub fn UtcDateTime::millis_since(Self, Self) -> Int64
 pub fn UtcDateTime::new(UtcDate, UtcTime) -> Self
+pub fn UtcDateTime::time(Self) -> UtcTime
 
 pub(all) struct UtcTime {
   hour_value : Int
