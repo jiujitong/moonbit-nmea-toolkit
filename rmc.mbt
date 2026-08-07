@@ -168,6 +168,11 @@ pub fn RmcRecord::status(self : RmcRecord) -> RmcStatus {
 }
 
 ///|
+pub fn RmcRecord::time(self : RmcRecord) -> UtcTime {
+  self.time_value
+}
+
+///|
 pub fn RmcRecord::date(self : RmcRecord) -> UtcDate {
   self.date_value
 }

@@ -106,12 +106,67 @@ pub fn FieldCursor::optional(Self, Int) -> Result[String?, NmeaError]
 pub fn FieldCursor::record_index(Self) -> Int
 pub fn FieldCursor::required(Self, Int) -> Result[String, NmeaError]
 
+pub(all) struct FieldProvenance {
+  field_value : String
+  source_value : FusionSource
+  record_index_value : Int
+} derive(Eq, @debug.Debug)
+pub fn FieldProvenance::field(Self) -> String
+pub fn FieldProvenance::record_index(Self) -> Int
+pub fn FieldProvenance::source(Self) -> FusionSource
+
+pub struct FixFusion {
+  groups_value : Array[FusionGroup]
+}
+pub fn FixFusion::add_gga(Self, GgaRecord, record_index~ : Int, date? : UtcDate?) -> Unit
+pub fn FixFusion::add_rmc(Self, RmcRecord, record_index~ : Int) -> Unit
+pub fn FixFusion::add_vtg(Self, VtgRecord, UtcTime, record_index~ : Int, date? : UtcDate?) -> Unit
+pub fn FixFusion::finish(Self) -> Array[FusedFix]
+pub fn FixFusion::new() -> Self
+
 pub(all) struct FrameLimits {
   max_sentence_bytes : Int
   max_fields : Int
   max_field_bytes : Int
 } derive(Eq, @debug.Debug)
 pub fn FrameLimits::standard() -> Self
+
+pub(all) struct FusedFix {
+  time_value : UtcTime
+  date_value : UtcDate?
+  latitude_value : Double?
+  longitude_value : Double?
+  altitude_value : ExactDecimal?
+  quality_value : GgaFixQuality?
+  satellites_value : Int?
+  speed_knots_value : ExactDecimal?
+  course_value : ExactDecimal?
+  usable_value : Bool
+  provenance_value : Array[FieldProvenance]
+  diagnostics_value : Array[Diagnostic]
+  source_record_indexes_value : Array[Int]
+} derive(Eq, @debug.Debug)
+pub fn FusedFix::altitude(Self) -> ExactDecimal?
+pub fn FusedFix::course(Self) -> ExactDecimal?
+pub fn FusedFix::date(Self) -> UtcDate?
+pub fn FusedFix::diagnostics(Self) -> Array[Diagnostic]
+pub fn FusedFix::latitude(Self) -> Double?
+pub fn FusedFix::longitude(Self) -> Double?
+pub fn FusedFix::provenance(Self) -> Array[FieldProvenance]
+pub fn FusedFix::quality(Self) -> GgaFixQuality?
+pub fn FusedFix::satellites(Self) -> Int?
+pub fn FusedFix::source_record_indexes(Self) -> Array[Int]
+pub fn FusedFix::speed_knots(Self) -> ExactDecimal?
+pub fn FusedFix::time(Self) -> UtcTime
+pub fn FusedFix::usable(Self) -> Bool
+
+type FusionGroup
+
+pub(all) enum FusionSource {
+  GgaSource
+  RmcSource
+  VtgSource
+} derive(Eq, @debug.Debug)
 
 pub(all) enum GgaFixQuality {
   InvalidFix
@@ -329,6 +384,7 @@ pub fn RmcRecord::longitude(Self) -> Coordinate?
 pub fn RmcRecord::magnetic_variation(Self) -> ExactDecimal?
 pub fn RmcRecord::speed_knots(Self) -> ExactDecimal?
 pub fn RmcRecord::status(Self) -> RmcStatus
+pub fn RmcRecord::time(Self) -> UtcTime
 
 pub(all) enum RmcStatus {
   Active
