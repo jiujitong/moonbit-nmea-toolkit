@@ -46,11 +46,35 @@ pub fn parse_vtg(NmeaFrame) -> Result[VtgRecord, NmeaError]
 
 pub fn parse_zda(NmeaFrame) -> Result[ZdaRecord, NmeaError]
 
+pub fn render_batch_json(NmeaBatch) -> String
+
+pub fn render_batch_text(NmeaBatch) -> String
+
+pub fn render_fused_fix_json(FusedFix) -> String
+
+pub fn render_fused_fix_text(FusedFix) -> String
+
+pub fn render_gsv_json(GsvAssembly) -> String
+
+pub fn render_gsv_text(GsvAssembly) -> String
+
+pub fn render_track_quality_json(TrackQualityReport) -> String
+
+pub fn render_track_quality_text(TrackQualityReport) -> String
+
 pub fn speed_meters_per_second(Double, elapsed_millis~ : Int64) -> Result[Double, NmeaError]
 
 pub fn utc_date_rmc_wire(UtcDate) -> String
 
 pub fn utc_time_wire(UtcTime) -> String
+
+pub fn validate_batch_integrity(NmeaBatch) -> Array[Diagnostic]
+
+pub fn validate_fused_fix_integrity(FusedFix) -> Array[Diagnostic]
+
+pub fn validate_gsv_integrity(GsvAssembly) -> Array[Diagnostic]
+
+pub fn validate_track_integrity(Track) -> Array[Diagnostic]
 
 // Errors
 
@@ -313,6 +337,7 @@ pub fn GsvAssembler::push(Self, GsvRecord, record_index~ : Int) -> Result[GsvAss
 pub(all) struct GsvAssembly {
   talker_value : String
   signal_id_value : String?
+  total_messages_value : Int
   total_satellites_value : Int
   observations_value : Array[SatelliteObservation]
   source_record_indexes_value : Array[Int]
@@ -321,6 +346,7 @@ pub fn GsvAssembly::observations(Self) -> Array[SatelliteObservation]
 pub fn GsvAssembly::signal_id(Self) -> String?
 pub fn GsvAssembly::source_record_indexes(Self) -> Array[Int]
 pub fn GsvAssembly::talker(Self) -> String
+pub fn GsvAssembly::total_messages(Self) -> Int
 pub fn GsvAssembly::total_satellites(Self) -> Int
 
 pub(all) struct GsvRecord {
@@ -382,6 +408,7 @@ pub(all) enum NmeaErrorCode {
   FusionConflict
   GeographicInvalid
   TrackQualityIssue
+  IntegrityInvalid
 } derive(Eq, @debug.Debug)
 pub fn NmeaErrorCode::code(Self) -> String
 

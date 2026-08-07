@@ -42,6 +42,7 @@ pub(all) enum NmeaErrorCode {
   FusionConflict
   GeographicInvalid
   TrackQualityIssue
+  IntegrityInvalid
 } derive(Eq, Debug)
 
 ///|
@@ -136,6 +137,7 @@ pub fn NmeaErrorCode::code(self : NmeaErrorCode) -> String {
     FusionConflict => "fusion.conflict"
     GeographicInvalid => "geo.invalid"
     TrackQualityIssue => "track.quality_issue"
+    IntegrityInvalid => "integrity.invalid"
   }
 }
 

@@ -2,6 +2,7 @@
 pub(all) struct GsvAssembly {
   talker_value : String
   signal_id_value : String?
+  total_messages_value : Int
   total_satellites_value : Int
   observations_value : Array[SatelliteObservation]
   source_record_indexes_value : Array[Int]
@@ -91,6 +92,7 @@ fn complete_gsv(
   Ok({
     talker_value: pending.talker_value,
     signal_id_value: pending.signal_id_value,
+    total_messages_value: pending.total_messages_value,
     total_satellites_value: pending.total_satellites_value,
     observations_value: pending.observations_value,
     source_record_indexes_value: pending.source_record_indexes_value,
@@ -199,6 +201,11 @@ pub fn GsvAssembly::signal_id(self : GsvAssembly) -> String? {
 ///|
 pub fn GsvAssembly::total_satellites(self : GsvAssembly) -> Int {
   self.total_satellites_value
+}
+
+///|
+pub fn GsvAssembly::total_messages(self : GsvAssembly) -> Int {
+  self.total_messages_value
 }
 
 ///|
