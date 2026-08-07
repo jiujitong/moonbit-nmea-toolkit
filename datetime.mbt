@@ -150,6 +150,14 @@ pub fn UtcTime::to_string(self : UtcTime) -> String {
 }
 
 ///|
+/// Renders the compact hhmmss decimal form used by NMEA fields.
+pub fn utc_time_wire(value : UtcTime) -> String {
+  pad2(value.hour_value) +
+  pad2(value.minute_value) +
+  value.second_wire_value.to_string()
+}
+
+///|
 fn is_leap_year(year : Int) -> Bool {
   year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)
 }
@@ -224,6 +232,12 @@ pub fn UtcDate::month(self : UtcDate) -> Int {
 ///|
 pub fn UtcDate::day(self : UtcDate) -> Int {
   self.day_value
+}
+
+///|
+/// Renders the compact ddmmyy form used by RMC.
+pub fn utc_date_rmc_wire(value : UtcDate) -> String {
+  pad2(value.day_value) + pad2(value.month_value) + pad2(value.year_value % 100)
 }
 
 ///|

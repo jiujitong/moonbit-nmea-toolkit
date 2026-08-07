@@ -16,6 +16,12 @@ pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError
 
 pub fn parse_longitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
 
+pub fn parse_rmc(NmeaFrame) -> Result[RmcRecord, NmeaError]
+
+pub fn utc_date_rmc_wire(UtcDate) -> String
+
+pub fn utc_time_wire(UtcTime) -> String
+
 // Errors
 
 // Types and methods
@@ -187,6 +193,33 @@ pub fn NmeaFrame::talker(Self) -> String
 pub(all) enum ParsePolicy {
   Strict
   Lenient
+} derive(Eq, @debug.Debug)
+
+pub(all) struct RmcRecord {
+  talker_value : String
+  time_value : UtcTime
+  status_value : RmcStatus
+  latitude_value : Coordinate?
+  longitude_value : Coordinate?
+  speed_knots_value : ExactDecimal?
+  course_value : ExactDecimal?
+  date_value : UtcDate
+  magnetic_variation_value : ExactDecimal?
+  magnetic_direction_value : String?
+  mode_value : String?
+} derive(Eq, @debug.Debug)
+pub fn RmcRecord::course(Self) -> ExactDecimal?
+pub fn RmcRecord::date(Self) -> UtcDate
+pub fn RmcRecord::encode(Self) -> Result[String, NmeaError]
+pub fn RmcRecord::latitude(Self) -> Coordinate?
+pub fn RmcRecord::longitude(Self) -> Coordinate?
+pub fn RmcRecord::magnetic_variation(Self) -> ExactDecimal?
+pub fn RmcRecord::speed_knots(Self) -> ExactDecimal?
+pub fn RmcRecord::status(Self) -> RmcStatus
+
+pub(all) enum RmcStatus {
+  Active
+  Void
 } derive(Eq, @debug.Debug)
 
 pub struct SentenceResult[T] {
