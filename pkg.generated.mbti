@@ -22,7 +22,11 @@ pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError
 
 pub fn parse_longitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
 
+pub fn parse_record(NmeaFrame) -> Result[NmeaRecord, NmeaError]
+
 pub fn parse_rmc(NmeaFrame) -> Result[RmcRecord, NmeaError]
+
+pub fn parse_sentence(String, policy? : ParsePolicy, limits? : FrameLimits) -> Result[NmeaRecord, NmeaError]
 
 pub fn parse_vtg(NmeaFrame) -> Result[VtgRecord, NmeaError]
 
@@ -255,10 +259,28 @@ pub fn NmeaFrame::new(UInt16, String, String, Array[String]) -> Self
 pub fn NmeaFrame::prefix(Self) -> UInt16
 pub fn NmeaFrame::talker(Self) -> String
 
+pub(all) enum NmeaRecord {
+  GgaRecordValue(GgaRecord)
+  RmcRecordValue(RmcRecord)
+  GsaRecordValue(GsaRecord)
+  GsvRecordValue(GsvRecord)
+  VtgRecordValue(VtgRecord)
+  ZdaRecordValue(ZdaRecord)
+  GllRecordValue(GllRecord)
+  RawRecordValue(RawRecord)
+} derive(Eq, @debug.Debug)
+pub fn NmeaRecord::formatter(Self) -> String
+pub fn NmeaRecord::talker(Self) -> String
+
 pub(all) enum ParsePolicy {
   Strict
   Lenient
 } derive(Eq, @debug.Debug)
+
+pub(all) struct RawRecord {
+  frame_value : NmeaFrame
+} derive(Eq, @debug.Debug)
+pub fn RawRecord::frame(Self) -> NmeaFrame
 
 pub(all) struct RmcRecord {
   talker_value : String
