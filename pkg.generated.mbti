@@ -12,6 +12,10 @@ pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Resu
 
 pub fn parse_gga(NmeaFrame) -> Result[GgaRecord, NmeaError]
 
+pub fn parse_gsa(NmeaFrame) -> Result[GsaRecord, NmeaError]
+
+pub fn parse_gsv(NmeaFrame) -> Result[GsvRecord, NmeaError]
+
 pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
 
 pub fn parse_longitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
@@ -135,6 +139,47 @@ pub fn GgaRecord::quality(Self) -> GgaFixQuality
 pub fn GgaRecord::satellites(Self) -> Int
 pub fn GgaRecord::time(Self) -> UtcTime
 
+pub(all) enum GsaFixMode {
+  NoDimensionalFix
+  TwoDimensional
+  ThreeDimensional
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GsaRecord {
+  talker_value : String
+  selection_value : GsaSelection
+  fix_mode_value : GsaFixMode
+  satellite_ids_value : Array[String]
+  pdop_value : ExactDecimal?
+  hdop_value : ExactDecimal?
+  vdop_value : ExactDecimal?
+} derive(Eq, @debug.Debug)
+pub fn GsaRecord::fix_mode(Self) -> GsaFixMode
+pub fn GsaRecord::hdop(Self) -> ExactDecimal?
+pub fn GsaRecord::pdop(Self) -> ExactDecimal?
+pub fn GsaRecord::satellite_ids(Self) -> Array[String]
+pub fn GsaRecord::selection(Self) -> GsaSelection
+pub fn GsaRecord::vdop(Self) -> ExactDecimal?
+
+pub(all) enum GsaSelection {
+  AutomaticSelection
+  ManualSelection
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GsvRecord {
+  talker_value : String
+  total_messages_value : Int
+  message_number_value : Int
+  total_satellites_value : Int
+  observations_value : Array[SatelliteObservation]
+  signal_id_value : String?
+} derive(Eq, @debug.Debug)
+pub fn GsvRecord::message_number(Self) -> Int
+pub fn GsvRecord::observations(Self) -> Array[SatelliteObservation]
+pub fn GsvRecord::signal_id(Self) -> String?
+pub fn GsvRecord::total_messages(Self) -> Int
+pub fn GsvRecord::total_satellites(Self) -> Int
+
 pub(all) struct NmeaChecksum {
   value : Int
 }
@@ -221,6 +266,17 @@ pub(all) enum RmcStatus {
   Active
   Void
 } derive(Eq, @debug.Debug)
+
+pub(all) struct SatelliteObservation {
+  satellite_id_value : String
+  elevation_degrees_value : Int?
+  azimuth_degrees_value : Int?
+  snr_value : Int?
+} derive(Eq, @debug.Debug)
+pub fn SatelliteObservation::azimuth_degrees(Self) -> Int?
+pub fn SatelliteObservation::elevation_degrees(Self) -> Int?
+pub fn SatelliteObservation::satellite_id(Self) -> String
+pub fn SatelliteObservation::snr(Self) -> Int?
 
 pub struct SentenceResult[T] {
   record_index_value : Int
