@@ -1,0 +1,5 @@
+import {
+  "jiujitong/nmea-toolkit" @nmea,
+}
+
+pkgtype(kind: "executable")

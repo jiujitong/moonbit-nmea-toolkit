@@ -1,0 +1,6 @@
+import {
+  "jiujitong/nmea-toolkit" @nmea,
+  "moonbitlang/core/encoding/ascii",
+}
+
+pkgtype(kind: "executable")
