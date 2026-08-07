@@ -12,6 +12,8 @@ pub fn parse_frame(String, policy? : ParsePolicy, limits? : FrameLimits) -> Resu
 
 pub fn parse_gga(NmeaFrame) -> Result[GgaRecord, NmeaError]
 
+pub fn parse_gll(NmeaFrame) -> Result[GllRecord, NmeaError]
+
 pub fn parse_gsa(NmeaFrame) -> Result[GsaRecord, NmeaError]
 
 pub fn parse_gsv(NmeaFrame) -> Result[GsvRecord, NmeaError]
@@ -21,6 +23,10 @@ pub fn parse_latitude(String, String, SourceRef) -> Result[Coordinate, NmeaError
 pub fn parse_longitude(String, String, SourceRef) -> Result[Coordinate, NmeaError]
 
 pub fn parse_rmc(NmeaFrame) -> Result[RmcRecord, NmeaError]
+
+pub fn parse_vtg(NmeaFrame) -> Result[VtgRecord, NmeaError]
+
+pub fn parse_zda(NmeaFrame) -> Result[ZdaRecord, NmeaError]
 
 pub fn utc_date_rmc_wire(UtcDate) -> String
 
@@ -138,6 +144,20 @@ pub fn GgaRecord::longitude(Self) -> Coordinate?
 pub fn GgaRecord::quality(Self) -> GgaFixQuality
 pub fn GgaRecord::satellites(Self) -> Int
 pub fn GgaRecord::time(Self) -> UtcTime
+
+pub(all) struct GllRecord {
+  talker_value : String
+  latitude_value : Coordinate
+  longitude_value : Coordinate
+  time_value : UtcTime
+  status_value : RmcStatus
+  mode_value : String?
+} derive(Eq, @debug.Debug)
+pub fn GllRecord::latitude(Self) -> Coordinate
+pub fn GllRecord::longitude(Self) -> Coordinate
+pub fn GllRecord::mode(Self) -> String?
+pub fn GllRecord::status(Self) -> RmcStatus
+pub fn GllRecord::time(Self) -> UtcTime
 
 pub(all) enum GsaFixMode {
   NoDimensionalFix
@@ -343,6 +363,32 @@ pub fn UtcTime::nanosecond(Self) -> Int
 pub fn UtcTime::parse(String, SourceRef) -> Result[Self, NmeaError]
 pub fn UtcTime::second(Self) -> Int
 pub fn UtcTime::to_string(Self) -> String
+
+pub(all) struct VtgRecord {
+  talker_value : String
+  true_course_value : ExactDecimal?
+  magnetic_course_value : ExactDecimal?
+  speed_knots_value : ExactDecimal?
+  speed_kph_value : ExactDecimal?
+  mode_value : String?
+} derive(Eq, @debug.Debug)
+pub fn VtgRecord::magnetic_course(Self) -> ExactDecimal?
+pub fn VtgRecord::mode(Self) -> String?
+pub fn VtgRecord::speed_knots(Self) -> ExactDecimal?
+pub fn VtgRecord::speed_kph(Self) -> ExactDecimal?
+pub fn VtgRecord::true_course(Self) -> ExactDecimal?
+
+pub(all) struct ZdaRecord {
+  talker_value : String
+  time_value : UtcTime
+  date_value : UtcDate
+  local_zone_hours_value : Int
+  local_zone_minutes_value : Int
+} derive(Eq, @debug.Debug)
+pub fn ZdaRecord::date(Self) -> UtcDate
+pub fn ZdaRecord::local_zone_hours(Self) -> Int
+pub fn ZdaRecord::local_zone_minutes(Self) -> Int
+pub fn ZdaRecord::time(Self) -> UtcTime
 
 // Type aliases
 
