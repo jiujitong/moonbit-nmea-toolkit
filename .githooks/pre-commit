@@ -1,3 +1,5 @@
 #!/bin/sh
 
-moon check
+moon fmt --check
+moon check --deny-warn
+moon test

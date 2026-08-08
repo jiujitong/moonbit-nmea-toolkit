@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain
+        run: moon version --all
+
+      - name: Format
+        run: moon fmt --check
+
+      - name: Public interfaces
+        run: |
+          moon info
+          git diff --ignore-blank-lines --exit-code -- '*.mbti'
+
+      - name: Strict check
+        run: moon check --deny-warn
+
+      - name: Build
+        run: moon build
+
+      - name: Test
+        run: moon test
+
+      - name: Run examples
+        run: |
+          moon run examples/parse
+          moon run examples/stream
+          moon run examples/gsv
+          moon run examples/fusion
+          moon run examples/track
+
+      - name: Audit source and license
+        shell: pwsh
+        run: ./scripts/source-audit.ps1
